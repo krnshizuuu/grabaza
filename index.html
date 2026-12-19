@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>グラバザ手帳</title>
+<meta name="claude:search" content="『牧場物語 Let's!風のグランドバザール』の攻略手帳アプリ。料理264品のレシピ・材料・入手方法、手持ちの材料で作れる料理の検索、原価・売値・利益の計算、住人の好物と誕生日、年間行事カレンダー、作物・風車レシピ・採取物・鉱石・動物・道具強化の図鑑をまとめています。">
+<meta name="theme-color" content="#fbf6ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf6ec,#1d1a15);--card:light-dark(#fffdf8,#28241d);--ink:light-dark(#3b2f22,#f1e9da);--mute:light-dark(#8f8070,#a99d8b);
+--line:light-dark(#ecdfc9,#3b352b);--soft:light-dark(#f4ead8,#2f2a22);
+--grn:light-dark(#4f8a3c,#8cc879);--grns:light-dark(#e6f1de,#24331e);
+--org:light-dark(#d9682b,#ff9a5c);--orgs:light-dark(#fbe6d6,#3d2a1d);
+--red:light-dark(#c6423a,#ff7b72);--blu:light-dark(#3a72b0,#83b5ec);--blus:light-dark(#e2edf8,#1f2b3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;font-weight:500;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+input,select{font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;width:100%;outline:none}
+input:focus,select:focus{border-color:var(--grn)}
+:focus-visible{outline:2px solid var(--grn);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+main{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 96px)}
+header.top{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+header.top h1{margin:0;font-size:26px;font-weight:900;letter-spacing:.02em;line-height:1.15}
+header.top .sub{font-size:12px;color:var(--mute);font-weight:700}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--grn);display:grid;place-items:center;color:#fff;font-size:22px;flex:none}
+h2{font-size:19px;font-weight:900;margin:22px 0 10px}
+.mute{color:var(--mute)}.small{font-size:13px;color:var(--mute);line-height:1.6}
+.search{position:relative;margin-bottom:10px}
+.search input{border:0;background:var(--soft);border-radius:999px;padding:12px 16px 12px 44px}
+.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--mute)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px;margin:0 -16px;padding-left:16px;padding-right:16px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 13px;font-size:14px;font-weight:700;color:var(--mute);min-height:36px}
+.chip.on{background:var(--grn);border-color:var(--grn);color:#fff}
+.row{display:flex;gap:8px;align-items:center}
+.row select{width:auto;padding:7px 12px;border-radius:999px;font-size:14px}
+.count{font-size:13px;color:var(--mute);margin:6px 0 8px}
+
+.card{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:11px 12px;border:1.5px solid var(--line);border-radius:18px;margin-bottom:8px;background:var(--card)}
+.ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;flex:none;background:var(--soft)}
+.card .nm{font-size:17px;font-weight:900;line-height:1.3}
+.card .meta{font-size:13px;color:var(--mute);line-height:1.45;margin-top:1px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.card .rt{margin-left:auto;text-align:right;flex:none}
+.g{font-weight:900;font-variant-numeric:tabular-nums}
+.pos{color:var(--grn)}.neg{color:var(--red)}
+.tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;background:var(--soft);color:var(--mute);margin:2px 3px 2px 0;white-space:nowrap}
+.tag.g1{background:var(--grns);color:var(--grn)}.tag.o1{background:var(--orgs);color:var(--org)}.tag.b1{background:var(--blus);color:var(--blu)}
+.empty{text-align:center;padding:40px 10px;color:var(--mute)}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1.5px solid var(--line);padding:6px 6px calc(env(safe-area-inset-bottom) + 6px)}
+nav.tabs .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:700;color:var(--mute);padding:4px 0;min-height:48px;border-radius:12px}
+nav.tabs button .e{font-size:22px;line-height:1.1;filter:grayscale(.6);opacity:.75}
+nav.tabs button.on{color:var(--grn)}
+nav.tabs button.on .e{filter:none;opacity:1}
+
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;transform:translateY(100%);transition:transform .22s ease}
+.sheet.open{transform:none}
+.sheet .in{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 40px)}
+.sbar{display:flex;align-items:center;gap:8px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2}
+.sbar button{min-height:44px;padding:0 6px;font-weight:700;color:var(--grn);font-size:16px}
+.hero{display:flex;gap:14px;align-items:center;margin:6px 0 14px}
+.hero .ic{width:64px;height:64px;font-size:34px;border-radius:20px}
+.hero h1{margin:0;font-size:25px;font-weight:900;line-height:1.2}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 4px}
+.stat{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:8px 6px;text-align:center}
+.stat .l{font-size:11px;color:var(--mute);font-weight:700}
+.stat .v{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.3}
+.stat.hl{border-color:var(--grn);background:var(--grns)}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:4px 14px}
+.li{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:11px 0;border-bottom:1.5px dashed var(--line);min-height:44px}
+.li:last-child{border-bottom:0}
+.li .k{font-weight:900}
+.li .r{margin-left:auto;text-align:right;color:var(--mute);font-size:14px;flex:none}
+.li .s{font-size:13px;color:var(--mute);line-height:1.5}
+.li .chev{color:var(--mute);flex:none}
+.mem{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.mem button{font-size:13px;border-radius:999px;padding:2px 9px;background:var(--soft);font-weight:700}
+.mem button.cheap{background:var(--grns);color:var(--grn)}
+.mem button.have{outline:2px solid var(--org)}
+.note{font-size:13px;color:var(--mute);background:var(--soft);border-radius:14px;padding:10px 12px;margin:12px 0;line-height:1.6}
+.btn{min-height:48px;border-radius:999px;padding:0 20px;font-weight:900;font-size:16px;background:var(--grn);color:#fff}
+.btn.sub{background:var(--card);color:var(--grn);border:2px solid var(--grn)}
+.btn.sm{min-height:38px;font-size:14px;padding:0 14px}
+
+/* pantry */
+.pan{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.pan button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;min-height:36px}
+.pan button.on{background:var(--org);border-color:var(--org);color:#fff}
+details.grp{border:1.5px solid var(--line);border-radius:16px;background:var(--card);margin-bottom:8px}
+details.grp summary{list-style:none;padding:12px 14px;font-weight:900;display:flex;align-items:center;gap:8px;cursor:pointer;min-height:44px}
+details.grp summary::-webkit-details-marker{display:none}
+details.grp summary .n{margin-left:auto;font-size:13px;color:var(--org)}
+details.grp .pan{padding:0 12px 12px;margin:0}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--soft);border-radius:999px;padding:3px;margin:4px 0 12px}
+.seg button{border-radius:999px;min-height:38px;font-size:14px;font-weight:700;color:var(--mute)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.today{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:10px 12px;margin-bottom:12px;flex-wrap:wrap}
+.today select{width:auto;padding:6px 10px;border-radius:12px}
+.day{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1.5px dashed var(--line)}
+.day .d{width:44px;flex:none;text-align:center;font-weight:900;font-size:20px;line-height:1.1}
+.day .d small{display:block;font-size:11px;color:var(--mute);font-weight:700}
+.day.now{background:var(--orgs);border-radius:14px;padding-left:6px;padding-right:6px}
+.ev{display:block;text-align:left;width:100%;font-weight:900;padding:2px 0}
+.ev .x{font-size:13px;color:var(--mute);font-weight:500}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+.foot{font-size:12px;color:var(--mute);text-align:center;margin:28px 0 0;line-height:1.7}
+</style>
+</head>
+<body>
+<main id="main"></main>
+<nav class="tabs"><div class="in" id="tabs"></div></nav>
+<div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
+<div class="toast" id="toast"></div>
+<script src="data.js"></script>
+<script>
+(()=>{
+const D=window.GB;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const G=n=>n==null?'—':n.toLocaleString('ja-JP')+'G';
+const store={get(k,d){try{const v=localStorage.getItem('gbz.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('gbz.'+k,JSON.stringify(v))}catch(e){}}};
+let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1600)};
+
+/* ---------- データの下ごしらえ ---------- */
+const CATS=['サラダ','スープ','オードブル','メイン','デザート','ジュース','お茶','その他'];
+const CAT_E={サラダ:'🥗',スープ:'🍲',オードブル:'🥟',メイン:'🍛',デザート:'🍰',ジュース:'🧃',お茶:'🍵',その他:'🍯'};
+const groups=D.groups;
+const dishBy={};D.dishes.forEach(d=>dishBy[d.n]=d);
+const cropBy={};D.crops.forEach(c=>cropBy[c.n]=c);
+const wmBy={};D.wm.forEach(w=>{if(!wmBy[w.n])wmBy[w.n]=w});
+const forBy={};D.forage.forEach(f=>forBy[f.n]=f);
+const SHOP={みそ:[182,'フェリックズ'],しょうゆ:[182,'フェリックズ'],お酢:[196,'フェリックズ'],塩:[420,'ザッカ・パラダイス'],砂糖:[420,'ザッカ・パラダイス']};
+const ANIMALS=[
+ {n:'ニワトリ',e:'🐔',k:'家畜',p:'卵',x:'マヨネーズ（赤い風車）・極上卵からは極上マヨネーズ（黄色い風車）',t:'最初にフェリックスから1羽もらえる。飼育室とは別枠で4羽まで飼える'},
+ {n:'ウコッケイ',e:'🐓',k:'家畜',p:'ウコッケイの卵',x:'マヨネーズ（赤い風車）。カステラ・エンガディナーなどの材料',t:''},
+ {n:'ウシ',e:'🐄',k:'家畜',p:'ミルク',x:'チーズ・バター・ヨーグルト（赤い風車）、極上ミルクから極上チーズ・極上バター（黄色い風車）',t:'ミルクは料理で使い道がとても多く、最優先で増やしたい動物'},
+ {n:'バッファロー',e:'🐃',k:'家畜',p:'バッファローミルク',x:'ミルク類として使える。極上バッファローミルクから極上ヨーグルト（黄色い風車）',t:''},
+ {n:'ヒツジ',e:'🐑',k:'家畜',p:'ヒツジの毛',x:'ヒツジの毛糸玉 700G（赤い風車・毛×2）',t:''},
+ {n:'サフォーク',e:'🐏',k:'家畜',p:'サフォークの毛',x:'サフォークの毛糸玉 875G（赤い風車・毛×2）',t:''},
+ {n:'アルパカ',e:'🦙',k:'家畜',p:'アルパカの毛',x:'アルパカの毛糸玉 875G（赤い風車・毛×2）',t:''},
+ {n:'茶アルパカ',e:'🦙',k:'家畜',p:'茶アルパカの毛',x:'茶アルパカの毛糸玉 1,050G（赤い風車・毛×2）',t:''},
+ {n:'イヌ',e:'🐕',k:'ペット',p:'—',x:'',t:'1年目の夏の月1日にイヌかネコを選んで飼える。選ばなかった方は後でバザールのラモンから買える。訓練すると動物を放牧してくれる'},
+ {n:'ネコ',e:'🐈',k:'ペット',p:'—',x:'',t:'1年目の夏の月1日にイヌかネコを選んで飼える。選ばなかった方は後でバザールのラモンから買える'},
+ {n:'ウマ',e:'🐎',k:'ペット',p:'—',x:'',t:'1年目の夏の月14日から飼える'}];
+const ANIMAL_TIPS=['土曜のバザール開催中に「SHOP・ラモラモーン」のラモンから買える。品ぞろえは毎回変わる','こどもは安いが副産物を出さない。だいたい1週間でおとなになる。おとなは値段が2倍','同じ種類を2頭飼うとラモンで「たねつけ」ができる。妊娠中の5〜10日は副産物が出ず、エサは自分で運ぶ','飼育室には4頭まで（ニワトリは別枠で4羽）。放牧すると牧草を食べるのでエサがいらない','仲良くなるほど品質の高い副産物が出て、品評会の評価も上がる'];
+const FEST={
+ '花祭り':{s:'春',d:[11,12]},
+ 'マイハニー祭り':{s:'春',d:[21],t:'起床時からそよかぜタウンで開催。住人にはちみつを渡すとなかよし度が上がり、渡したものやなかよし度に応じてお礼がもらえる。1年目はフェリックスからはちみつをもらえるが、翌年からは自分で用意（養蜂場を用意しておこう）。当日はカフェにはちみつが並び、10個まで買える。2年目以降は第4〜5金曜日。'},
+ 'お茶会':{s:'春',d:[27],t:'入賞するとクルミクッキー・ホールケーキのレシピ、優勝でパイナップルパイのレシピがもらえる。'},
+ 'ペットコンテスト':{s:'夏',d:[3]},'どうぶつ品評会':{s:'夏',d:[11],t:'12時に時計塔広場で開催。飼っているウシやヒツジなどの家畜を評価する。上位でトロフィー・牧草の種・飼い葉などがもらえ、参加した動物と住人のなかよし度が上がる。ゴールドで優勝するとその動物をブランド化でき、バザールでの売値が上がる。'},
+ '乗馬大会':{s:'夏',d:[16]},'さくもつ品評会':{s:'夏',d:[21],t:'ゴールドランクで優勝するとその作物をブランド化でき、バザールでの売値が上がる。'},
+ '料理祭り':{s:'秋',d:[4,5],t:'12時に時計塔広場で開催。メイン料理とデザート料理を1品ずつ持っていくのが参加条件。品質や売値が高いほど高評価になりやすい。優勝でトロフィー・レシピ（メインの部は至高のカレー、デザートの部はチョコホールケーキ）・食材などがもらえる。2年目以降は秋の月の第1月・火曜日。'},
+ 'ジュース祭り':{s:'秋',d:[21],t:'入賞でサングリアジュース・メロンジュース、優勝でスペシャルジュースのレシピがもらえる。'},
+ 'かぼちゃ祭り':{s:'秋',d:[28]},'ぽかぽか祭り':{s:'冬',d:[9]},
+ '星夜祭':{s:'冬',d:[25],t:'20:00〜23:59。前日になかよし度♡4以上の恋人候補に話しかけるとお誘いを受ける。当日に誘われた場所へ行くと、その場にいる住人のなかよし度が大きく上がる。一度誘いを受けると他の人からは誘われなくなるので慎重に。2年目以降は冬の月の第4木曜日。'},
+ 'カウントダウン':{s:'冬',d:[31],t:'22時から時計塔広場。参加した住人全員のなかよし度が上がる。終わると同時に1日が終わるので、動物や畑の世話を済ませてから参加しよう。'}};
+const FEST_LIST=[['春','花祭り',11],['春','花祭り',12],['春','マイハニー祭り',21],['春','お茶会',27],['夏','ペットコンテスト',3],['夏','どうぶつ品評会',11],['夏','乗馬大会',16],['夏','さくもつ品評会',21],['秋','料理祭り',4],['秋','料理祭り',5],['秋','どうぶつ品評会',15],['秋','ジュース祭り',21],['秋','さくもつ品評会',25],['秋','かぼちゃ祭り',28],['冬','ペットコンテスト',4],['冬','ぽかぽか祭り',9],['冬','どうぶつ品評会',12],['冬','乗馬大会',17],['冬','さくもつ品評会',22],['冬','星夜祭',25],['冬','カウントダウン',31]];
+const SEASONS=['春','夏','秋','冬'];
+const SE_E={春:'🌸',夏:'🌻',秋:'🍁',冬:'⛄'};
+
+// 料理の中で別の料理名が材料になっていないかチェック用
+const isGroup=n=>!!groups[n];
+const membersOf=n=>groups[n]||[n];
+
+/* 値段（原価計算用）。自分で上書きもできる */
+let OVR=store.get('ovr',{});
+function basePrice(n){
+  if(OVR[n]!=null)return OVR[n];
+  if(cropBy[n])return cropBy[n].s;
+  if(forBy[n])return forBy[n].s;
+  if(wmBy[n]&&wmBy[n].s!=null)return wmBy[n].s;
+  if(dishBy[n]&&dishBy[n].s!=null)return dishBy[n].s;
+  return null;
+}
+function slotPrice(n){ // 「〜類」は一番安いもの
+  const ms=membersOf(n);let best=null,who=null;
+  ms.forEach(m=>{const p=basePrice(m);if(p!=null&&(best==null||p<best)){best=p;who=m}});
+  return {p:best,who};
+}
+function cost(d){let sum=0,unk=[];d.m.forEach(m=>{const {p}=slotPrice(m);if(p==null)unk.push(m);else sum+=p});return {sum,unk}}
+function profit(d){const c=cost(d);return d.s==null?null:d.s-c.sum}
+
+/* 手持ち */
+let HAVE=new Set(store.get('have',[]));
+const saveHave=()=>store.set('have',[...HAVE]);
+function slotOk(n){return membersOf(n).some(m=>HAVE.has(m))}
+function missing(d){
+  // 同じ「類」が2回必要な場合は種類が2つあれば満たす扱い
+  const need={};d.m.forEach(m=>need[m]=(need[m]||0)+1);
+  const miss=[];Object.entries(need).forEach(([m,k])=>{const have=membersOf(m).filter(x=>HAVE.has(x)).length;if(have===0)for(let i=0;i<k;i++)miss.push(m);else if(groups[m]&&have<k&&membersOf(m).length>=k)miss.push(m)});
+  return miss;
+}
+
+/* すべての具体的なアイテム（手持ち選択・図鑑用） */
+const ALL=new Set();
+D.dishes.forEach(d=>[...d.m,...d.a].forEach(x=>membersOf(x).forEach(m=>ALL.add(m))));
+D.wm.forEach(w=>ALL.add(w.n));D.crops.forEach(c=>ALL.add(c.n));D.forage.forEach(f=>ALL.add(f.n));
+function kindOf(n){
+  if(dishBy[n])return '料理';
+  if(cropBy[n]){const c=cropBy[n];if(/苗/.test(c.from))return '果物';if(['お米','豆','小麦','春茶葉','夏茶葉','秋茶葉'].includes(n))return '穀物・茶葉';if(['いちご','黄金いちご','すいか','ハートすいか','メロン','ジュエリーメロン','パイナップル','ジュエリーパイナップル'].includes(n))return '果物';return '野菜'}
+  if(/^魚類/.test(n)||groups['魚類1'].includes(n)||groups['魚類2'].includes(n)||groups['魚類3'].includes(n)||groups['魚類4'].includes(n)||groups['魚類5'].includes(n))return '魚';
+  if(/ミルク|卵|毛$/.test(n))return '畜産物';
+  if(/チーズ|バター|ヨーグルト|マヨネーズ|はちみつ/.test(n))return '乳製品・はちみつ';
+  if(/紅茶缶|茶缶/.test(n))return '茶缶';
+  if(['塩','砂糖','こしょう','しょうゆ','みそ','お酢','油','スパイス','カレー粉','きな粉'].includes(n)||/オイル/.test(n))return '調味料・油';
+  if(/粉$|パン粉|おもち|チョコレート|コーヒーパック|ビン詰め|ジャム|のり|うに/.test(n))return '加工食材';
+  if(groups['きのこ類'].includes(n))return 'きのこ';
+  if(forBy[n]){const k=forBy[n].k;return k==='ハーブ類'?'ハーブ・花':k==='花'?'ハーブ・花':k==='木の実'?'木の実':k==='鉱石'||k==='宝石'?'鉱石・宝石':'素材'}
+  if(/ピクルス/.test(n))return 'ピクルス';
+  if(/種$|苗$|種菌$/.test(n))return '種・苗';
+  return 'その他';
+}
+const PANTRY_KINDS=['野菜','果物','穀物・茶葉','畜産物','乳製品・はちみつ','調味料・油','加工食材','きのこ','ハーブ・花','木の実','魚','茶缶','料理','その他'];
+const KIND_E={'野菜':'🥕','果物':'🍎','穀物・茶葉':'🌾','畜産物':'🥛','乳製品・はちみつ':'🧀','調味料・油':'🧂','加工食材':'🍫','きのこ':'🍄','ハーブ・花':'🌿','木の実':'🌰','魚':'🐟','茶缶':'🫖','料理':'🍽️','その他':'📦','鉱石・宝石':'💎','素材':'🪵','ピクルス':'🥒','種・苗':'🌱'};
+// 料理で使われるアイテムだけを手持ち候補に
+const USED=new Set();D.dishes.forEach(d=>[...d.m,...d.a].forEach(x=>membersOf(x).forEach(m=>USED.add(m))));
+
+/* 逆引き：このアイテムを使う料理・風車レシピ */
+function usesOf(n){
+  const inGroups=Object.keys(groups).filter(g=>groups[g].includes(n));
+  const keys=new Set([n,...inGroups]);
+  const main=[],arr=[];
+  D.dishes.forEach(d=>{const hit=d.m.find(m=>keys.has(m));if(hit)main.push([d,hit]);else{const h2=d.a.find(m=>keys.has(m));if(h2)arr.push([d,h2])}});
+  const wm=D.wm.filter(w=>{const parts=w.m.split(/[、・]/).map(s=>s.replace(/×\d+|（.*?）|から\d+個|のどれか|か魚類1のどれか/g,'').trim());return parts.some(p=>keys.has(p))||[...keys].some(k=>w.m.includes(k+'×'))});
+  const tl=D.tools.filter(t=>t.m.includes(n+'×'));
+  return {main,arr,wm,tl,inGroups};
+}
+
+/* ---------- 画面 ---------- */
+const TABS=[['dish','🍳','料理'],['pantry','🧺','作れる?'],['people','💌','住人'],['cal','📅','行事'],['book','📖','図鑑']];
+let tab=store.get('tab','dish');
+const st={q:'',cat:'すべて',sort:'sell',tool:'',pq:'',pk:'',bookSeg:'crop',bq:'',season:null};
+function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,e,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}" aria-label="${l}"><span class="e">${e}</span>${l}</button>`).join('')}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;store.set('tab',tab);renderTabs();render();scrollTo(0,0)});
+
+const SVG_S='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+const head=(t,s)=>`<header class="top"><div class="logo">🌾</div><div><h1>${t}</h1><div class="sub">${s}</div></div></header>`;
+
+function render(){
+  const m=$('#main');
+  if(tab==='dish')m.innerHTML=viewDish();
+  else if(tab==='pantry')m.innerHTML=viewPantry();
+  else if(tab==='people')m.innerHTML=viewPeople();
+  else if(tab==='cal')m.innerHTML=viewCal();
+  else m.innerHTML=viewBook();
+  m.insertAdjacentHTML('beforeend',`<p class="foot">牧場物語 Let's!風のグランドバザール 非公式の攻略メモ<br>データは攻略サイト appmedia をもとに作成。ゲーム内の表示と違う場合があります</p>`);
+}
+
+function dishCard(d,extra){
+  const p=profit(d);const c=cost(d);
+  return `<button class="card" data-dish="${esc(d.n)}"><div class="ic">${CAT_E[d.c]||'🍽️'}</div><div style="flex:1;min-width:0"><div class="nm">${esc(d.n)}</div><div class="meta">${extra??esc(d.m.join('・'))}</div></div><div class="rt"><div class="g">${G(d.s)}</div><div class="small ${p==null?'':p>=0?'pos':'neg'}" style="font-weight:700">${p==null?'':(c.unk.length?'利益 ≈':'利益 ')+(p>=0?'+':'')+p.toLocaleString()}</div></div></button>`;
+}
+function viewDish(){
+  const q=st.q.trim();
+  let list=D.dishes.filter(d=>(st.cat==='すべて'||d.c===st.cat)&&(!st.tool||(st.tool==='なし'?!d.t:d.t===st.tool))&&(!q||d.n.includes(q)||d.m.some(m=>m.includes(q)||membersOf(m).some(x=>x.includes(q)))||d.e.includes(q)));
+  const key={sell:d=>-(d.s||0),profit:d=>-(profit(d)??-1e9),rate:d=>{const c=cost(d).sum;return c?-(profit(d)/c):-(d.s||0)},name:d=>d.n};
+  list.sort((a,b)=>{const ka=key[st.sort](a),kb=key[st.sort](b);return typeof ka==='string'?ka.localeCompare(kb,'ja'):ka-kb});
+  return head('グラバザ手帳','料理 '+D.dishes.length+'品のレシピと利益')+`
+  <div class="search">${SVG_S}<input id="q" type="search" placeholder="料理名・材料・効果で検索" value="${esc(st.q)}" enterkeyhint="search"></div>
+  <div class="chips" id="cats">${['すべて',...CATS].map(c=>`<button class="chip ${st.cat===c?'on':''}" data-cat="${c}">${c==='すべて'?'':CAT_E[c]+' '}${c}</button>`).join('')}</div>
+  <div class="row" style="justify-content:space-between;flex-wrap:wrap">
+   <select id="sort" aria-label="並び順"><option value="sell"${st.sort==='sell'?' selected':''}>売値が高い順</option><option value="profit"${st.sort==='profit'?' selected':''}>利益が大きい順</option><option value="rate"${st.sort==='rate'?' selected':''}>利益率が高い順</option><option value="name"${st.sort==='name'?' selected':''}>名前順</option></select>
+   <select id="tool" aria-label="調理器具"><option value="">器具：すべて</option>${['鍋','フライパン','オーブン','なし'].map(t=>`<option${st.tool===t?' selected':''}>${t}</option>`).join('')}</select>
+  </div>
+  <div class="count">${list.length}品 ・ 利益＝売値−材料の売値（〜類は一番安いもの）</div>
+  ${list.map(d=>dishCard(d)).join('')||'<div class="empty">見つかりませんでした</div>'}`;
+}
+
+function viewPantry(){
+  const can=[],near=[];
+  if(HAVE.size){D.dishes.forEach(d=>{const ms=missing(d);if(!ms.length)can.push(d);else if(ms.length===1)near.push([d,ms[0]])})}
+  can.sort((a,b)=>(b.s||0)-(a.s||0));near.sort((a,b)=>(b[0].s||0)-(a[0].s||0));
+  const pq=st.pq.trim();
+  const byKind={};[...USED].forEach(n=>{const k=kindOf(n);(byKind[k]=byKind[k]||[]).push(n)});
+  const kinds=PANTRY_KINDS.filter(k=>byKind[k]);
+  const sel=[...HAVE];
+  return head('作れる料理','持っている材料を選ぶと作れる料理がわかる')+`
+  <div class="search">${SVG_S}<input id="pq" type="search" placeholder="材料を探して追加（例：トマト）" value="${esc(st.pq)}"></div>
+  ${pq?`<div class="pan">${[...USED].filter(n=>n.includes(pq)).slice(0,40).map(n=>`<button data-have="${esc(n)}" class="${HAVE.has(n)?'on':''}">${esc(n)}</button>`).join('')||'<span class="small">見つかりません</span>'}</div>`:''}
+  <div class="row" style="flex-wrap:wrap;margin:4px 0 10px">
+    <button class="btn sm sub" id="seas">🧂 基本の調味料を追加</button>
+    ${sel.length?`<button class="btn sm sub" id="clr" style="color:var(--red);border-color:var(--red)">全部はずす</button>`:''}
+  </div>
+  ${sel.length?`<div class="small" style="margin-bottom:4px">持っている材料 ${sel.length}種類（タップではずす）</div><div class="pan">${sel.map(n=>`<button class="on" data-have="${esc(n)}">${esc(n)} ✕</button>`).join('')}</div>`:''}
+  <h2 style="margin-top:14px">材料をえらぶ</h2>
+  ${kinds.map(k=>{const n=byKind[k].filter(x=>HAVE.has(x)).length;return `<details class="grp"${st.pk===k?' open':''} data-k="${k}"><summary><span style="font-size:20px">${KIND_E[k]}</span>${k}<span class="n">${n?n+'こ選択中':''}</span></summary><div class="pan">${byKind[k].sort((a,b)=>a.localeCompare(b,'ja')).map(x=>`<button data-have="${esc(x)}" class="${HAVE.has(x)?'on':''}">${esc(x)}</button>`).join('')}</div></details>`}).join('')}
+  <h2>✨ いま作れる料理 <span class="small">${HAVE.size?can.length+'品':''}</span></h2>
+  ${!HAVE.size?'<div class="note">上の一覧から、カバンや冷蔵庫にある材料をタップして選んでください。選んだ材料はこの端末に保存されます。</div>':can.length?can.map(d=>dishCard(d)).join(''):'<div class="empty">まだ作れる料理がありません</div>'}
+  ${near.length?`<h2>🧩 あと1つで作れる <span class="small">${near.length}品</span></h2>${near.slice(0,60).map(([d,m])=>dishCard(d,`足りない：<b style="color:var(--org)">${esc(m)}</b>`)).join('')}`:''}`;
+}
+
+function viewPeople(){
+  const seg=st.pseg||'すべて';
+  const list=D.chars.filter(c=>seg==='すべて'||c.k===seg);
+  const t=store.get('today',{s:'春',d:1});
+  return head('住人','好物と誕生日')+`
+  <div class="seg">${['すべて','花婿候補','花嫁候補','住人'].map(s=>`<button data-pseg="${s}" class="${seg===s?'on':''}">${s}</button>`).join('')}</div>
+  ${list.map(c=>{const bd=c.bd.match(/(.)(\d+)/);const isToday=bd&&bd[1]===t.s&&+bd[2]===t.d;return `<button class="card" data-char="${esc(c.n)}"><div class="ic">${c.k==='花婿候補'?'🤵':c.k==='花嫁候補'?'👰':'🏡'}</div><div style="flex:1"><div class="nm">${esc(c.n)} ${isToday?'<span class="tag o1">🎂 今日が誕生日</span>':''}</div><div class="meta">💝 ${esc(c.fav)} ・ ${esc(c.likes.join('・'))}</div></div><div class="rt small">${SE_E[bd[1]]} ${bd[1]}の月<br><b style="color:var(--ink)">${bd[2]}日</b></div></button>`}).join('')}`;
+}
+
+function eventsOn(s,d){
+  const ev=FEST_LIST.filter(f=>f[0]===s&&f[2]===d).map(f=>({t:'fest',n:f[1]}));
+  D.chars.forEach(c=>{const m=c.bd.match(/(.)(\d+)/);if(m[1]===s&&+m[2]===d)ev.push({t:'bd',n:c.n})});
+  return ev;
+}
+function viewCal(){
+  const t=store.get('today',{s:'春',d:1});
+  const s=st.season||t.s;
+  const days=[];for(let d=1;d<=31;d++){const ev=eventsOn(s,d);if(ev.length||(s===t.s&&d===t.d))days.push([d,ev])}
+  // 次のイベント
+  let nx=[];{let si=SEASONS.indexOf(t.s),d=t.d;for(let i=0;i<124&&nx.length<3;i++){const ev=eventsOn(SEASONS[si],d);ev.forEach(e=>{if(nx.length<3)nx.push([SEASONS[si],d,e,i])});d++;if(d>31){d=1;si=(si+1)%4}}}
+  return head('行事カレンダー','お祭りと住人の誕生日')+`
+  <div class="today"><b>きょうは</b><select id="ts">${SEASONS.map(x=>`<option${x===t.s?' selected':''}>${x}</option>`).join('')}</select>の月<select id="td">${Array.from({length:31},(_,i)=>`<option${i+1===t.d?' selected':''}>${i+1}</option>`).join('')}</select>日
+  <div class="small" style="flex-basis:100%">${nx.map(([S,d,e,i])=>`${i===0?'<b style="color:var(--org)">きょう</b>':i===1?'<b>あした</b>':`<b>${i}日後</b>`}：${e.t==='fest'?'🎪 '+e.n:'🎂 '+e.n+'の誕生日'}`).join('<br>')}</div></div>
+  <div class="seg">${SEASONS.map(x=>`<button data-season="${x}" class="${s===x?'on':''}">${SE_E[x]} ${x}</button>`).join('')}</div>
+  <div class="box">${days.map(([d,ev])=>`<div class="day ${s===t.s&&d===t.d?'now':''}"><div class="d">${d}<small>日</small></div><div style="flex:1">${ev.map(e=>e.t==='fest'?`<button class="ev" data-fest="${esc(e.n)}">🎪 ${esc(e.n)} <span class="x">${FEST[e.n]&&FEST[e.n].t?'くわしく ›':''}</span></button>`:`<button class="ev" data-char="${esc(e.n)}">🎂 ${esc(e.n)}の誕生日 <span class="x">好物：${esc((D.chars.find(c=>c.n===e.n)||{}).fav||'')}</span></button>`).join('')||'<span class="small">（予定なし）</span>'}</div></div>`).join('')}</div>
+  <div class="note">日付は1年目のものです。2年目以降は曜日で決まるお祭りがあります（料理祭り・マイハニー祭り・星夜祭など）。</div>`;
+}
+
+const BOOK_SEG=[['crop','🌱 作物'],['wm','🌀 風車'],['forage','⛏️ 採取'],['animal','🐄 動物'],['tool','🔨 道具']];
+function viewBook(){
+  const seg=st.bookSeg;const q=st.bq.trim();
+  let body='';
+  if(seg==='crop'){
+    const se=st.cropSe||'すべて';
+    const list=D.crops.filter(c=>(se==='すべて'||c.se.includes(se))&&(!q||c.n.includes(q)));
+    body=`<div class="chips">${['すべて',...SEASONS].map(x=>`<button class="chip ${se===x?'on':''}" data-cropse="${x}">${x==='すべて'?'すべて':SE_E[x]+' '+x}</button>`).join('')}</div>
+    <div class="count">${list.length}件 ・ ★はレア（まれに収穫できる大きい・特別な作物）</div>`+list.map(c=>`<button class="card" data-item="${esc(c.n)}"><div class="ic">${KIND_E[kindOf(c.n)]||'🌱'}</div><div style="flex:1"><div class="nm">${c.r?'★ ':''}${esc(c.n)}</div><div class="meta">${esc(c.se)} ・ ${c.d}日 ・ ${esc(c.from)}</div></div><div class="rt g">${G(c.s)}</div></button>`).join('');
+  }else if(seg==='wm'){
+    const w=st.wmC||'すべて';
+    const list=D.wm.filter(x=>(w==='すべて'||x.w===w)&&(!q||x.n.includes(q)||x.m.includes(q)));
+    const col={赤:'#d65a4a',青:'#4a82c4',黄:'#d9a520'};
+    body=`<div class="chips">${['すべて','赤','青','黄'].map(x=>`<button class="chip ${w===x?'on':''}" data-wmc="${x}">${x==='すべて'?'すべて':x+'い風車'}</button>`).join('')}</div>
+    <div class="count">${list.length}件 ・ 種・苗・種菌は作物から青/黄の風車でも作れます</div>`+list.map(x=>`<button class="card" data-item="${esc(x.n)}"><div class="ic" style="color:${col[x.w]}">🌀</div><div style="flex:1"><div class="nm">${esc(x.n)}</div><div class="meta">${esc(x.m)}</div></div><div class="rt"><div class="g">${G(x.s)}</div><div class="small">${x.w}い風車</div></div></button>`).join('');
+  }else if(seg==='forage'){
+    const list=D.forage.filter(f=>!q||f.n.includes(q));
+    body=`<div class="count">${list.length}件</div>`+list.map(f=>`<button class="card" data-item="${esc(f.n)}"><div class="ic">${KIND_E[kindOf(f.n)]||'🌿'}</div><div style="flex:1"><div class="nm">${esc(f.n)}</div><div class="meta">${esc(f.g.join('、'))}</div></div><div class="rt g">${G(f.s)}</div></button>`).join('');
+  }else if(seg==='animal'){
+    body=ANIMALS.filter(a=>!q||a.n.includes(q)||a.p.includes(q)).map(a=>`<div class="card" style="align-items:flex-start"><div class="ic">${a.e}</div><div style="flex:1"><div class="nm">${a.n} <span class="tag ${a.k==='家畜'?'g1':'b1'}">${a.k}</span></div>${a.p!=='—'?`<div class="meta" style="-webkit-line-clamp:unset"><b>副産物：</b>${esc(a.p)}${a.x?'<br><b>加工：</b>'+esc(a.x):''}${a.t?'<br>'+esc(a.t):''}</div>`:`<div class="meta" style="-webkit-line-clamp:unset">${esc(a.t)}</div>`}</div></div>`).join('')+`<h2>飼い方のポイント</h2><div class="box">${ANIMAL_TIPS.map(t=>`<div class="li"><span class="s" style="color:var(--ink);font-size:14px">・${esc(t)}</span></div>`).join('')}</div>`;
+  }else{
+    const fam=['クワ','じょうろ','カマ','釣り竿','ハチェット'];
+    body=fam.map(f=>{const ts=D.tools.filter(t=>t.n.endsWith(f)||t.n.endsWith(f+'改'));return `<h2>${f}</h2><div class="box">${ts.map(t=>`<div class="li" style="align-items:flex-start"><div style="flex:1"><div class="k">${esc(t.n)} <span class="tag">${t.w}い風車</span></div><div class="s">${esc(t.m)}</div></div></div>`).join('')}</div>`}).join('')+`<div class="note">最初の道具はフェリックス（クワ・じょうろ：春の月2日）、カマ（春の月3日）、ハチェット（ロイド・春の月4日）、釣り竿（ウィルバー・春の月7日）からもらえます。「究極」は紫のすてきが必要です。</div>`;
+  }
+  return head('図鑑','作物・風車レシピ・採取・動物・道具')+`
+  <div class="search">${SVG_S}<input id="bq" type="search" placeholder="図鑑の中を検索" value="${esc(st.bq)}"></div>
+  <div class="chips">${BOOK_SEG.map(([k,l])=>`<button class="chip ${seg===k?'on':''}" data-bseg="${k}">${l}</button>`).join('')}</div>${body}`;
+}
+
+/* ---------- 詳細シート ---------- */
+const stack=[];
+function openSheet(kind,key,push=true){
+  if(push)stack.push([kind,key]);
+  const el=$('#sheetIn');
+  el.innerHTML=`<div class="sbar"><button id="sback">‹ ${stack.length>1?'もどる':'とじる'}</button></div>`+(kind==='dish'?sheetDish(key):kind==='item'?sheetItem(key):kind==='char'?sheetChar(key):sheetFest(key));
+  $('#sheet').classList.add('open');$('#sheet').scrollTop=0;document.body.style.overflow='hidden';
+  if(push&&stack.length===1)try{history.pushState({s:1},'')}catch(_){}
+}
+function closeSheet(){stack.length=0;$('#sheet').classList.remove('open');document.body.style.overflow='';render()}
+function back(){stack.pop();if(stack.length){const [k,v]=stack[stack.length-1];openSheet(k,v,false)}else{closeSheet()}}
+addEventListener('popstate',()=>{if($('#sheet').classList.contains('open')){stack.length=0;$('#sheet').classList.remove('open');document.body.style.overflow='';render()}});
+
+function memberBtns(slot){
+  const ms=membersOf(slot);const {who}=slotPrice(slot);
+  return `<div class="mem">${ms.map(m=>{const p=basePrice(m);return `<button data-item="${esc(m)}" class="${m===who&&ms.length>1?'cheap':''} ${HAVE.has(m)?'have':''}">${esc(m)}${p!=null?' '+p.toLocaleString():''}</button>`}).join('')}</div>`;
+}
+function sheetDish(n){
+  const d=dishBy[n];if(!d)return '';
+  const c=cost(d);const p=profit(d);const rate=c.sum?Math.round(p/c.sum*100):null;
+  const fans=D.chars.filter(x=>x.fav===d.n);
+  const usedIn=D.dishes.filter(x=>x.m.includes(d.n)||x.a.includes(d.n));
+  return `<div class="hero"><div class="ic">${CAT_E[d.c]||'🍽️'}</div><div><div class="small">${esc(d.c)}${d.t?' ・ '+d.t:' ・ 器具なし'}</div><h1>${esc(d.n)}</h1>${d.e?`<span class="tag g1">${esc(d.e)}</span>`:''}</div></div>
+  <div class="stats"><div class="stat"><div class="l">売値</div><div class="v">${G(d.s)}</div></div><div class="stat"><div class="l">買値</div><div class="v">${G(d.b)}</div></div><div class="stat"><div class="l">原価</div><div class="v">${c.unk.length?'≈':''}${G(c.sum)}</div></div><div class="stat hl"><div class="l">利益</div><div class="v ${p>=0?'pos':'neg'}">${p==null?'—':(p>=0?'+':'')+p.toLocaleString()+'G'}</div></div></div>${rate!=null?`<div class="small" style="text-align:right">利益率（利益÷原価）${rate.toLocaleString()}%</div>`:''}
+  ${c.unk.length?`<div class="small">※ ${c.unk.map(esc).join('・')} の値段が不明なので、原価に入っていません。材料をタップすると値段を入力できます。</div>`:''}
+  ${fans.length?`<div class="note" style="background:var(--orgs);color:var(--org)">💝 ${fans.map(f=>`<b>${esc(f.n)}</b>`).join('・')}のいちばんの好物</div>`:''}
+  <h2>材料</h2><div class="box">${d.m.map(m=>{const sp=slotPrice(m);return `<div class="li" style="align-items:flex-start;flex-wrap:wrap"><div style="flex:1"><div class="k">${slotOk(m)?'✅ ':''}${esc(m)}</div>${isGroup(m)?memberBtns(m):''}</div><div class="r">${sp.p!=null?(isGroup(m)?'最安 ':'')+sp.p.toLocaleString()+'G':'?'}</div>${!isGroup(m)?`<button class="chev" data-item="${esc(m)}" aria-label="${esc(m)}をくわしく">›</button>`:''}</div>`}).join('')}</div>
+  ${d.a.length?`<h2>アレンジ（入れると品質アップ）</h2><div class="mem">${d.a.map(a=>`<button data-item="${esc(a)}" class="${slotOk(a)?'have':''}">${esc(a)}</button>`).join('')}</div>`:''}
+  <h2>レシピの入手方法</h2><div class="box">${d.g.length?d.g.map(g=>`<div class="li"><span class="s" style="color:var(--ink);font-size:14px">${esc(g.replace(':','：'))}</span></div>`).join(''):'<div class="li"><span class="s">攻略サイトに記載なし（ひらめき・自作など）</span></div>'}</div>
+  ${usedIn.length?`<h2>この料理を使う料理</h2>${usedIn.map(x=>dishCard(x)).join('')}`:''}
+  <div class="note">利益＝売値−材料（そのまま売った場合の値段）の合計です。「〜類」はいちばん安い材料で計算しています。</div>`;
+}
+function sheetItem(n){
+  const c=cropBy[n],w=D.wm.filter(x=>x.n===n),f=forBy[n],d=dishBy[n],sh=SHOP[n];
+  if(d)return sheetDish(n);
+  const u=usesOf(n);
+  const grp=Object.keys(groups).filter(g=>groups[g].includes(n));
+  const p=basePrice(n);
+  const src=[];
+  if(c)src.push(`🌱 <b>畑で育てる</b>：${esc(c.from)}（${esc(c.se)}・${c.d}日）${c.r?'<br>★ レア作物。普通の作物の代わりにまれに収穫できる':''}`);
+  w.forEach(x=>src.push(`🌀 <b>${x.w}い風車で作る</b>：${esc(x.m)}`));
+  if(f)f.g.forEach(g=>src.push('⛏️ '+esc(g.replace(':','：'))));
+  if(sh)src.push(`🛒 <b>買う</b>：${sh[1]}（${sh[0]}G）`);
+  if(isGroup(n))return `<div class="hero"><div class="ic">🧺</div><div><div class="small">材料のグループ</div><h1>${esc(n)}</h1></div></div><div class="small">次のどれかを使えばOK。値段が一番安いものが緑色です。</div>${memberBtns(n)}<h2>使う料理</h2>${usesOf(n).main.map(([x])=>dishCard(x)).join('')}`;
+  return `<div class="hero"><div class="ic">${KIND_E[kindOf(n)]||'📦'}</div><div><div class="small">${esc(kindOf(n))}</div><h1>${esc(n)}</h1>${grp.map(g=>`<button class="tag b1" data-item="${esc(g)}">${esc(g)}</button>`).join('')}</div></div>
+  <div class="row" style="margin:8px 0">
+    <div class="stat" style="flex:1"><div class="l">売値${OVR[n]!=null?'（自分で入力）':''}</div><div class="v">${G(p)}</div></div>
+    <button class="btn sm ${HAVE.has(n)?'':'sub'}" data-toggle-have="${esc(n)}">${HAVE.has(n)?'✓ 持っている':'＋ 持っている'}</button>
+  </div>
+  <details class="grp"><summary>✏️ 原価計算に使う値段を入力</summary><div style="padding:0 12px 12px" class="row"><input id="ovr" type="number" inputmode="numeric" placeholder="${p??'値段'}" value="${OVR[n]??''}"><button class="btn sm" data-ovr="${esc(n)}">保存</button></div></details>
+  <h2>手に入れ方</h2><div class="box">${src.length?src.map(s=>`<div class="li"><span class="s" style="color:var(--ink);font-size:14px">${s}</span></div>`).join(''):'<div class="li"><span class="s">攻略サイトに入手方法の記載がありませんでした</span></div>'}</div>
+  ${u.main.length?`<h2>材料として使う料理 <span class="small">${u.main.length}品</span></h2>${u.main.sort((a,b)=>(b[0].s||0)-(a[0].s||0)).map(([x,h])=>dishCard(x,h!==n?esc(h)+'として使える':esc(x.m.join('・')))).join('')}`:''}
+  ${u.wm.length?`<h2>風車で使う</h2><div class="box">${u.wm.map(x=>`<button class="li" data-item="${esc(x.n)}"><div style="flex:1"><div class="k">${esc(x.n)}</div><div class="s">${x.w}い風車 ・ ${esc(x.m)}</div></div><div class="r">${G(x.s)}</div></button>`).join('')}</div>`:''}
+  ${u.tl.length?`<h2>道具の強化に使う</h2><div class="box">${u.tl.map(x=>`<div class="li"><div style="flex:1"><div class="k">${esc(x.n)}</div><div class="s">${esc(x.m)}</div></div></div>`).join('')}</div>`:''}
+  ${u.arr.length?`<h2>アレンジで使える料理 <span class="small">${u.arr.length}品</span></h2><div class="mem">${u.arr.map(([x])=>`<button data-dish="${esc(x.n)}">${esc(x.n)}</button>`).join('')}</div>`:''}`;
+}
+function sheetChar(n){
+  const c=D.chars.find(x=>x.n===n);if(!c)return '';
+  const bd=c.bd.match(/(.)(\d+)/);const fd=dishBy[c.fav];
+  return `<div class="hero"><div class="ic">${c.k==='花婿候補'?'🤵':c.k==='花嫁候補'?'👰':'🏡'}</div><div><div class="small">${esc(c.k)}</div><h1>${esc(c.n)}</h1></div></div>
+  <div class="small" style="font-size:15px;color:var(--ink)">${esc(c.d)}</div>
+  <h2>🎂 誕生日</h2><div class="box"><div class="li"><span class="k">${SE_E[bd[1]]} ${bd[1]}の月 ${bd[2]}日</span></div></div>
+  <h2>💝 いちばんの好物</h2>${fd?dishCard(fd):`<div class="box"><button class="li" data-item="${esc(c.fav)}"><span class="k">${esc(c.fav)}</span><span class="chev">›</span></button></div>`}
+  <h2>好きなもの</h2><div class="mem">${c.likes.map(l=>`<span class="tag o1" style="font-size:14px">${esc(l)}</span>`).join('')}</div>
+  <div class="note">好物をプレゼントするとなかよし度が上がりやすくなります。誕生日のプレゼントはさらに効果的です。</div>`;
+}
+function sheetFest(n){
+  const f=FEST[n];
+  return `<div class="hero"><div class="ic">🎪</div><div><div class="small">${SE_E[f.s]} ${f.s}の月 ${f.d.join('・')}日</div><h1>${esc(n)}</h1></div></div><div class="box"><div class="li"><span class="s" style="color:var(--ink);font-size:15px;line-height:1.8">${esc(f.t||'くわしい内容はまだ登録されていません。')}</span></div></div>`;
+}
+
+/* ---------- 操作 ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-dish],[data-item],[data-char],[data-fest]');if(!t)return;
+  if(t.id==='sback')return back();
+  if(t.dataset.dish)return openSheet('dish',t.dataset.dish);
+  if(t.dataset.item)return openSheet('item',t.dataset.item);
+  if(t.dataset.char)return openSheet('char',t.dataset.char);
+  if(t.dataset.fest)return openSheet('fest',t.dataset.fest);
+  if(t.dataset.cat){st.cat=t.dataset.cat;return render()}
+  if(t.dataset.pseg){st.pseg=t.dataset.pseg;return render()}
+  if(t.dataset.season){st.season=t.dataset.season;return render()}
+  if(t.dataset.bseg){st.bookSeg=t.dataset.bseg;return render()}
+  if(t.dataset.cropse){st.cropSe=t.dataset.cropse;return render()}
+  if(t.dataset.wmc){st.wmC=t.dataset.wmc;return render()}
+  if(t.dataset.have){const n=t.dataset.have;HAVE.has(n)?HAVE.delete(n):HAVE.add(n);saveHave();const y=scrollY;render();scrollTo(0,y);return}
+  if(t.dataset.toggleHave){const n=t.dataset.toggleHave;HAVE.has(n)?HAVE.delete(n):HAVE.add(n);saveHave();toast(HAVE.has(n)?'持っている材料に追加しました':'はずしました');return openSheet(...stack[stack.length-1],false)}
+  if(t.dataset.ovr){const v=$('#ovr').value.trim();const n=t.dataset.ovr;if(v==='')delete OVR[n];else OVR[n]=Math.max(0,+v|0);store.set('ovr',OVR);toast(v===''?'元の値段に戻しました':'値段を保存しました');return openSheet(...stack[stack.length-1],false)}
+  if(t.id==='seas'){['塩','砂糖','こしょう','しょうゆ','みそ','お酢','油','小麦粉','米粉','お米'].forEach(x=>HAVE.add(x));saveHave();toast('基本の調味料を追加しました');return render()}
+  if(t.id==='clr'){if(t.dataset.sure){HAVE.clear();saveHave();render();toast('全部はずしました')}else{t.dataset.sure=1;t.textContent='もう一度タップで全部はずす';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='全部はずす'}},3000)}return}
+});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.grp[data-k]')){if(d.open)st.pk=d.dataset.k;else if(st.pk===d.dataset.k)st.pk=''}},true);
+let it;
+document.addEventListener('input',e=>{
+  const id=e.target.id;if(!['q','pq','bq'].includes(id))return;
+  st[id]=e.target.value;clearTimeout(it);
+  it=setTimeout(()=>{const pos=e.target.selectionStart;render();const el=document.getElementById(id);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(_){}}},180);
+});
+document.addEventListener('change',e=>{
+  const id=e.target.id;
+  if(id==='sort'){st.sort=e.target.value;render()}
+  if(id==='tool'){st.tool=e.target.value;render()}
+  if(id==='ts'||id==='td'){const t={s:$('#ts').value,d:+$('#td').value};store.set('today',t);st.season=t.s;render()}
+});
+
+renderTabs();render();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
